@@ -20,27 +20,65 @@ import {
     const [recipes, setrecipes] = useState([]);
     const [loading, setLoading] = useState(true);
   
-    useEffect(() => {
+  useEffect(() => {
       const fetchrecipes = async () => {
-        
+        try {
+          const stored = await AsyncStorage.getItem("customrecipes");
+          const parsed = stored ? JSON.parse(stored) : [];
+          setrecipes(parsed);
+        } catch (e) {
+          console.error("Failed to fetch custom recipes", e);
+        } finally {
+          setLoading(false);
+        }
         };
-  
+
       fetchrecipes();
     }, []);
-  
-    const handleAddrecipe = () => {
 
+  const handleAddrecipe = () => {
+    navigation.navigate("RecipesFormScreen", {
+      onrecipeEdited: () => {
+        // Refresh after saving
+        (async () => {
+          try {
+            const stored = await AsyncStorage.getItem("customrecipes");
+            const parsed = stored ? JSON.parse(stored) : [];
+            setrecipes(parsed);
+          } catch {}
+        })();
+      },
+    });
     };
-  
-    const handlerecipeClick = (recipe) => {
 
+  const handlerecipeClick = (recipe) => {
+    navigation.navigate("CustomRecipesScreen", { recipe });
     };
-    const deleterecipe = async (index) => {
-    
+  const deleterecipe = async (index) => {
+    try {
+      const updated = [...recipes];
+      updated.splice(index, 1);
+      await AsyncStorage.setItem("customrecipes", JSON.stringify(updated));
+      setrecipes(updated);
+    } catch (e) {
+      console.error("Failed to delete recipe", e);
+    }
     };
-  
-    const editrecipe = (recipe, index) => {
 
+  const editrecipe = (recipe, index) => {
+    navigation.navigate("RecipesFormScreen", {
+      recipeToEdit: recipe,
+      recipeIndex: index,
+      onrecipeEdited: () => {
+        (async () => {
+          try {
+            const stored = await AsyncStorage.getItem("customrecipes");
+            const parsed = stored ? JSON.parse(stored) : [];
+            setrecipes(parsed);
+          } catch {}
+        })();
+      },
+    });
     };
   
     return (
@@ -64,17 +102,27 @@ import {
               recipes.map((recipe, index) => (
                 <View key={index} style={styles.recipeCard} testID="recipeCard">
                   <TouchableOpacity testID="handlerecipeBtn" onPress={() => handlerecipeClick(recipe)}>
-                  
+                    {recipe.image ? (
+                      <Image source={{ uri: recipe.image }} style={styles.recipeImage} />
+                    ) : null}
                     <Text style={styles.recipeTitle}>{recipe.title}</Text>
                     <Text style={styles.recipeDescription} testID="recipeDescp">
-                  
+                      {recipe.instructions
+                        ? `${recipe.instructions.slice(0, 80)}...`
+                        : recipe.description
+                        ? `${recipe.description.slice(0, 80)}...`
+                        : ""}
                     </Text>
                   </TouchableOpacity>
   
                   {/* Edit and Delete Buttons */}
                   <View style={styles.actionButtonsContainer} testID="editDeleteButtons">
-                    
-                
+                    <TouchableOpacity style={styles.editButton} onPress={() => editrecipe(recipe, index)}>
+                      <Text style={styles.editButtonText}>Edit</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.deleteButton} onPress={() => deleterecipe(index)}>
+                      <Text style={styles.deleteButtonText}>Delete</Text>
+                    </TouchableOpacity>
                   </View>
                 </View>
               ))

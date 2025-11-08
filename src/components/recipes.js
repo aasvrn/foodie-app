@@ -7,13 +7,20 @@ export default function Recipe({ categories, foods }) {
   const navigation = useNavigation();
 
   const renderItem = ({ item, index }) => (
-<ArticleCard item={item} index={index} navigation={navigation} />
+    <ArticleCard item={item} index={index} navigation={navigation} />
   );
 
   return (
     <View style={styles.container}>
       <View testID="recipesDisplay">
-            
+        <FlatList
+          data={foods}
+          keyExtractor={(item, idx) => item.idFood ? `${item.idFood}` : `${idx}`}
+          renderItem={renderItem}
+          numColumns={2}
+          columnWrapperStyle={styles.row}
+          showsVerticalScrollIndicator={false}
+        />
       </View>
     </View>
   );
@@ -22,9 +29,21 @@ export default function Recipe({ categories, foods }) {
 const ArticleCard = ({ item, index, navigation }) => {
   return (
     <View
-      style={[styles.cardContainer, { paddingLeft: 20, paddingRight: 15}]} testID="articleDisplay"
+      style={[styles.cardContainer, { paddingLeft: 20, paddingRight: 15 }]} testID="articleDisplay"
     >
-   
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={() => navigation.navigate("RecipeDetail", item)}
+      >
+        <Image
+          source={{ uri: item.recipeImage }}
+          style={[styles.articleImage, { height: index % 3 === 0 ? hp(25) : index % 3 === 1 ? hp(35) : hp(45) }]}
+        />
+        <Text style={styles.articleText}>{item.recipeName}</Text>
+        <Text numberOfLines={1} style={styles.articleDescription}>
+          {item.cookingDescription || item.recipeInstructions?.slice(0, 60)}
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 };

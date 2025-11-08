@@ -28,7 +28,9 @@ import {
     );
     console.log('favoriteRecipe from custom',favoriteRecipe);
     
-    const isFavourite = favoriteRecipe.includes(recipe.idCategory); // Adjust this according to your recipe structure
+    const isFavourite = favoriteRecipe.some(
+      (fav) => (fav.idFood || fav.title) === (recipe.idFood || recipe.title)
+    );
   
     if (!recipe) {
       return (
@@ -39,7 +41,7 @@ import {
     }
   
     const handleToggleFavorite = () => {
-      dispatch(toggleFavorite(recipe)); // Adjust the action to handle recipe
+      dispatch(toggleFavorite(recipe));
     };
   
     return (
@@ -73,11 +75,21 @@ import {
   
         {/* Recipe Details */}
         <View style={styles.contentContainer} testID="contentContainer">
-        <Text style={styles.recipeTitle}>{recipe.title}</Text>
-  <View style={styles.sectionContainer}>
-    <Text style={styles.sectionTitle}>Content</Text>
-    <Text style={styles.contentText}>{recipe.description}</Text>
-  </View>
+          <Text style={styles.recipeTitle}>{recipe.title}</Text>
+          <View style={styles.sectionContainer}>
+            <Text style={styles.sectionTitle}>Ingredients</Text>
+            {(Array.isArray(recipe.ingredients) ? recipe.ingredients : [])
+              .map((ing, idx) => (
+                <View key={idx} style={{ flexDirection: "row", alignItems: "center", marginVertical: 6 }}>
+                  <Text style={{ fontSize: hp(2), marginRight: 8 }}>•</Text>
+                  <Text style={styles.contentText}>{ing}</Text>
+                </View>
+              ))}
+          </View>
+          <View style={styles.sectionContainer}>
+            <Text style={styles.sectionTitle}>Instructions</Text>
+            <Text style={styles.contentText}>{recipe.instructions || recipe.description}</Text>
+          </View>
         </View>
       </ScrollView>
     );
